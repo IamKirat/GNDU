@@ -94,6 +94,5 @@ For UI enhancements, routing adjustments, or bug fixes, feel free to submit an i
 
 ## Licence
 
-- Code: [MIT](LICENSE)
 - Map Data: © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright))
 - Campus Data: Guru Nanak Dev University, Amritsar
