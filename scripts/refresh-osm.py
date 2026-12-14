@@ -34,9 +34,7 @@ SPORTS = {"pitch", "stadium", "sports_centre", "playground", "track", "recreatio
 GREEN_LEISURE = {"park", "garden", "nature_reserve"}
 GREEN_LAND = {"grass", "greenery", "village_green"}
 FEATURE_LANDUSE = FARMLAND | GREEN_LAND | {"recreation_ground", "construction"}
-QUERY = f"""[out:json][timeout:45];
-(
-  way[highway]({BOUNDS});
+PLACE_SELECTORS = f"""\
   nwr["amenity"~"^({'|'.join(sorted(FEATURE_AMENITIES))})$"]({BOUNDS});
   node["barrier"~"^({'|'.join(sorted(GATES))})$"]({BOUNDS});
   nwr[historic=aircraft]({BOUNDS});
@@ -45,8 +43,15 @@ QUERY = f"""[out:json][timeout:45];
   nwr["leisure"~"^({'|'.join(sorted(SPORTS | GREEN_LEISURE | {'swimming_pool'}))})$"]({BOUNDS});
   nwr["landuse"~"^({'|'.join(sorted(FEATURE_LANDUSE))})$"]({BOUNDS});
   wr[building]["building"!="no"]({BOUNDS});
-);
-out geom;"""
+"""
+
+
+def overpass_query(selectors):
+    return f"[out:json][timeout:45];\n(\n{selectors});\nout geom;"
+
+
+QUERY = overpass_query(f"  way[highway]({BOUNDS});\n" + PLACE_SELECTORS)
+PLACES_QUERY = overpass_query(PLACE_SELECTORS)
 
 
 def validate_extract(data):
@@ -60,15 +65,15 @@ def validate_extract(data):
     return data
 
 
-def fetch_extract(endpoint, last_update):
+def fetch_extract(endpoint, last_update, query=QUERY, max_attempts=2):
     failures = []
     for url in (endpoint,) if endpoint else ENDPOINTS:
         request = Request(
             url,
-            data=urlencode({"data": QUERY}).encode("utf-8"),
+            data=urlencode({"data": query}).encode("utf-8"),
             headers={"User-Agent": "GNDU campus map refresh (https://github.com/IamKirat/GNDU)"},
         )
-        for attempt in range(2):
+        for attempt in range(max_attempts):
             try:
                 with urlopen(request, timeout=60) as response:
                     data = validate_extract(json.load(response))
@@ -84,7 +89,7 @@ def fetch_extract(endpoint, last_update):
                 can_retry = isinstance(error, (URLError, TimeoutError))
                 if isinstance(error, HTTPError):
                     can_retry = error.code in {502, 503, 504}
-                if attempt == 0 and can_retry:
+                if attempt + 1 < max_attempts and can_retry:
                     sleep(5)
                     continue
                 failures.append(f"{url}: {error}")
@@ -183,8 +188,10 @@ def land_kind(tags):
     return None
 
 
-def map_datasets(elements, campus):
-    datasets = {name: [] for name in ("buildings", "roads", "land-use", "routing-roads")}
+def map_datasets(elements, campus, include_roads=True):
+    datasets = {"buildings": [], "land-use": []}
+    if include_roads:
+        datasets.update({"roads": [], "routing-roads": []})
     for element in sorted(elements, key=lambda item: (item["type"], item["id"])):
         tags = element.get("tags", {})
         element_type = element["type"]
@@ -194,7 +201,7 @@ def map_datasets(elements, campus):
             point = Point(element["lon"], element["lat"])
             if campus.covers(point):
                 datasets["land-use"].append(feature(element, point, kind=kind))
-        if element_type == "way" and highway and tags.get("area") != "yes":
+        if include_roads and element_type == "way" and highway and tags.get("area") != "yes":
             line = LineString(way_coordinates(element))
             if any(campus.contains(Point(vertex)) for vertex in line.coords):
                 datasets["routing-roads"].append(feature(element, line))
@@ -222,6 +229,11 @@ def map_datasets(elements, campus):
 
 def read_snapshot(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def last_snapshot_timestamp(output, names):
+    timestamps = [read_snapshot(output / f"{name}.geojson").get("timestamp") for name in names]
+    return max((datetime.fromisoformat(value) for value in timestamps if value), default=None)
 
 
 def write_datasets(datasets, output, timestamp):
@@ -255,13 +267,21 @@ def main():
     campus = unary_union([shape(item["geometry"]) for item in campus_data["features"]])
     if campus.is_empty or not campus.is_valid or campus.geom_type not in {"Polygon", "MultiPolygon"}:
         raise ValueError("Expected a valid GNDU boundary polygon")
+    include_roads = True
     if args.input:
         extract = validate_extract(json.loads(args.input.read_text(encoding="utf-8-sig")))
     else:
-        previous = read_snapshot(args.output / "routing-roads.geojson").get("timestamp")
-        extract = fetch_extract(args.endpoint, datetime.fromisoformat(previous) if previous else None)
+        try:
+            previous = last_snapshot_timestamp(args.output, ("buildings", "land-use", "roads", "routing-roads"))
+            extract = fetch_extract(args.endpoint, previous)
+        except RuntimeError as error:
+            print(error, flush=True)
+            print("Retrying with buildings and amenities so the existing road data stays available.", flush=True)
+            include_roads = False
+            previous = last_snapshot_timestamp(args.output, ("buildings", "land-use"))
+            extract = fetch_extract(args.endpoint, previous, PLACES_QUERY, max_attempts=1)
     timestamp = extract.get("osm3s", {}).get("timestamp_osm_base")
-    write_datasets(map_datasets(extract["elements"], campus), args.output, timestamp)
+    write_datasets(map_datasets(extract["elements"], campus, include_roads=include_roads), args.output, timestamp)
 
 
 if __name__ == "__main__":

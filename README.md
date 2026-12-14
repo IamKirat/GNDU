@@ -94,6 +94,8 @@ successful production build, and the connected Vercel project deploys that push.
 The refresh uses the checked-in campus outline and preserves nearby major
 roads. It updates buildings, roads, walking paths, grounds, parking, farms,
 construction areas, historic aircraft, fountains, and gates.
+If the full extract fails, the workflow tries the smaller buildings and
+amenities extract and keeps the last successful road and routing data.
 The campus outline and the curated places directory are maintained in the repo.
 
 ## Contributing
