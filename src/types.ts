@@ -21,6 +21,13 @@ export type CategoryKey =
   | 'worship'
   | 'printing'
   | 'library'
+  | 'farms'
+  | 'construction'
+  | 'historic'
+  | 'artwork'
+  | 'fountains'
+  | 'gates'
+  | 'parking'
   | 'other'
 
 export interface CategoryInfo {

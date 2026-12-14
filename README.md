@@ -92,7 +92,8 @@ select the default branch. The workflow pushes updated map files only after a
 successful production build, and the connected Vercel project deploys that push.
 
 The refresh uses the checked-in campus outline and preserves nearby major
-roads. It updates buildings, roads, walking paths, grounds, and parking.
+roads. It updates buildings, roads, walking paths, grounds, parking, farms,
+construction areas, historic aircraft, fountains, and gates.
 The campus outline and the curated places directory are maintained in the repo.
 
 ## Contributing

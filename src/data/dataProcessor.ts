@@ -1,6 +1,6 @@
 import type * as GeoJSON from 'geojson'
 import type { CategoryInfo, CategoryKey, Graph, Poi } from '../types'
-import { calculateCentroid, haversineDistance } from '../utils/geo'
+import { haversineDistance, pointInRing, polygonLabelPoint } from '../utils/geo'
 
 export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
   hostel: {
@@ -123,28 +123,54 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     icon: '📚',
     pin: true,
   },
+  farms: {
+    label: 'Farms & orchards',
+    color: '#a3a74d',
+    icon: '🌾',
+    pin: true,
+  },
+  construction: {
+    label: 'Construction',
+    color: '#d8874f',
+    icon: '🚧',
+    pin: true,
+  },
+  historic: {
+    label: 'Historic sites',
+    color: '#b5a0e8',
+    icon: '🏛️',
+    pin: true,
+  },
+  artwork: {
+    label: 'Public art',
+    color: '#df9db3',
+    icon: '🎨',
+    pin: true,
+  },
+  fountains: {
+    label: 'Fountains',
+    color: '#4ebbd2',
+    icon: '⛲',
+    pin: true,
+  },
+  gates: {
+    label: 'Gates & barriers',
+    color: '#f2a365',
+    icon: '🚧',
+    pin: false,
+  },
+  parking: {
+    label: 'Parking',
+    color: '#80aee8',
+    icon: '🅿️',
+    pin: true,
+  },
   other: {
     label: 'Other',
     color: '#94a3b8',
     icon: '📍',
     pin: false,
   },
-}
-
-/**
- * Standard ray-casting point-in-polygon algorithm.
- */
-export function pointInRing(lon: number, lat: number, ring: number[][]): boolean {
-  let inside = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0]
-    const yi = ring[i][1]
-    const xj = ring[j][0]
-    const yj = ring[j][1]
-    const intersect = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi
-    if (intersect) inside = !inside
-  }
-  return inside
 }
 
 export function classifyPlace(name: string, props: Record<string, any>): CategoryKey {
@@ -157,8 +183,8 @@ export function classifyPlace(name: string, props: Record<string, any>): Categor
   if (a === 'conference_centre' || n.includes('auditorium') || n.includes('bhavan') || n.includes('theatre complex') || n.includes('hall')) return 'auditorium'
   if (a === 'bank' || a === 'atm' || n.includes('bank') || n.includes('atm') || n.includes('sbi') || n.includes('pnb')) return 'banks'
   if (a === 'hospital' || a === 'clinic' || a === 'pharmacy' || n.includes('health') || n.includes('dispensary') || n.includes('medical')) return 'health'
-  if (n.includes('dean student welfare') || n.includes('vice chancellor') || n.includes('admin') || n.includes('office') || n.includes('registrar') || n.includes('secretariat')) return 'administration'
-  if (a === 'canteen' || a === 'cafe' || a === 'restaurant' || n.includes('canteen') || n.includes('cafe') || n.includes('nescafe') || n.includes('verka')) return 'canteen'
+  if ((props.office && props.office !== 'no') || n.includes('dean student welfare') || n.includes('vice chancellor') || n.includes('admin') || n.includes('office') || n.includes('registrar') || n.includes('secretariat')) return 'administration'
+  if (['canteen', 'cafe', 'restaurant', 'fast_food'].includes(a) || n.includes('canteen') || n.includes('cafe') || n.includes('nescafe') || n.includes('verka')) return 'canteen'
   if (n.includes('mess') || n.includes('dining')) return 'messes'
   if (n.includes('sports') || n.includes('stadium') || n.includes('ground') || n.includes('gym') || n.includes('pool') || n.includes('court') || n.includes('velodrome')) return 'sports'
   if (n.includes('hostel') || n.includes('residence') || b === 'dormitory' || n.includes('guest house')) return 'hostel'
@@ -211,35 +237,76 @@ export function filterRoadsToCampus(
   }
 }
 
-/**
- * Extracts and unifies POIs from buildings GeoJSON and curated places.json.
- */
+function landUsePoi(props: Record<string, any>): { cat: CategoryKey; name?: string; aliases?: string[] } | undefined {
+  switch (props.kind) {
+    case 'farms':
+      return { cat: 'farms', name: ({ orchard: 'Orchard', farmyard: 'Farmyard', allotments: 'Allotments' } as Record<string, string>)[props.landuse] ?? 'Farmland' }
+    case 'construction':
+      return { cat: 'construction', name: 'Construction area' }
+    case 'historic':
+      return { cat: 'historic', name: props.model || 'Historic aircraft', aliases: ['Historic aircraft', 'Plane'] }
+    case 'artwork':
+      return { cat: 'artwork', name: 'Public artwork' }
+    case 'fountains':
+      return { cat: 'fountains', name: 'Fountain' }
+    case 'gates': {
+      const name = ({ lift_gate: 'Boom gate', swing_gate: 'Swing gate', bollard: 'Bollard' } as Record<string, string>)[props.barrier] ?? 'Gate'
+      return { cat: 'gates', name, aliases: props.barrier === 'lift_gate' ? ['Lift gate', 'Barrier'] : ['Barrier'] }
+    }
+    case 'parking':
+      return props.amenity === 'bicycle_parking' ? { cat: 'cycle', name: 'Cycle parking' } : { cat: 'parking', name: 'Parking' }
+    case 'ground':
+      return { cat: 'sports' }
+    case 'pool':
+      return { cat: 'sports', name: props.sport === 'diving' ? 'Diving pool' : 'Swimming pool' }
+    case 'green':
+      return { cat: 'parks' }
+    case 'water':
+      return { cat: 'water', name: 'Drinking water' }
+    case 'canteen':
+      return { cat: 'canteen', name: ({ cafe: 'Café', fast_food: 'Fast food' } as Record<string, string>)[props.amenity] ?? 'Restaurant' }
+    case 'transport':
+      return { cat: 'transport', name: 'Bus station' }
+  }
+}
+
+function placeNameKey(name: string): string {
+  return name.trim().replace(/\s+\([A-Z0-9]{2,}\)$/, '').toLowerCase()
+}
+
+/** Extracts POIs from OpenStreetMap features and the curated places directory. */
 export function extractPois(
   buildingsData: GeoJSON.FeatureCollection,
-  curatedPlaces: Array<{ id: string; name: string; category: string }>
+  curatedPlaces: Array<{ id: string; name: string; category: string }>,
+  landUse: GeoJSON.FeatureCollection
 ): Poi[] {
   const pois: Poi[] = []
   const seenIds = new Set<string>()
 
-  // 1. Process Building Polygons
-  for (const feat of buildingsData.features) {
+  for (const feat of [...buildingsData.features, ...landUse.features]) {
     const props = feat.properties || {}
-    const name = props.name
+    const landPoi = landUsePoi(props)
+    const name = props.name || landPoi?.name
     if (!name) continue
 
     const id = props['@id'] ? props['@id'].replace(/[^a-zA-Z0-9_-]/g, '_') : name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     if (seenIds.has(id)) continue
+
+    const geometry = feat.geometry
+    const point = geometry.type === 'Point' ? geometry.coordinates
+      : geometry.type === 'Polygon' ? polygonLabelPoint([geometry.coordinates])
+      : geometry.type === 'MultiPolygon' ? polygonLabelPoint(geometry.coordinates)
+      : undefined
+    if (!point) continue
     seenIds.add(id)
 
-    let centroid = [74.823, 31.638]
-    if (feat.geometry.type === 'Polygon') {
-      centroid = calculateCentroid((feat.geometry as GeoJSON.Polygon).coordinates[0])
-    } else if (feat.geometry.type === 'MultiPolygon') {
-      centroid = calculateCentroid((feat.geometry as GeoJSON.MultiPolygon).coordinates[0][0])
+    const cat = landPoi?.cat ?? classifyPlace(name, props)
+    const aliases = [...(landPoi?.aliases ?? [])]
+    for (const tag of ['name:en', 'alt_name', 'short_name']) {
+      if (typeof props[tag] === 'string') {
+        aliases.push(...props[tag].split(';').map((alias: string) => alias.trim()).filter(Boolean))
+      }
     }
-
-    const cat = classifyPlace(name, props)
-    const aliases: string[] = []
 
     if (name.includes('Bhai Gurdas Library')) aliases.push('BGL', 'Central Library', 'Main Library')
     if (name.includes('Lecture Theatre Complex')) aliases.push('LTC', 'Lecture Halls', 'Classes')
@@ -249,10 +316,10 @@ export function extractPois(
     if (name.includes('University Business School')) aliases.push('UBS', 'Management', 'MBA')
     if (name.includes('University School of Financial Studies')) aliases.push('USFS', 'Finance', 'Commerce')
     if (name.includes('Sri Guru Granth Sahib Bhawan')) aliases.push('SGGS Bhawan', 'Religious Studies', 'Centre on SGGS')
-    if (name.includes('Gurdwara Sahib')) aliases.push('Campus Gurdwara', 'Gurudwara', 'Gurdwara')
+    if (name.includes('Gurdwara Sahib')) aliases.push('Campus Gurdwara', 'Gurudwara', 'Gurdwara', 'Gurdwara Sahib GNDU')
     if (name.includes('Dashmesh Auditorium')) aliases.push('Dashmesh Hall', 'Main Auditorium')
     if (name.includes('Maharaja Ranjit Singh Bhawan')) aliases.push('MRSB', 'Ranjit Singh Bhawan')
-    if (name.includes('Physics Department')) aliases.push('Physics Lab', 'Physics Dept')
+    if (name.includes('Physics Department')) aliases.push('Physics Lab', 'Physics Dept', 'Department of Physics')
     if (name.includes('Mathematics Department')) aliases.push('Maths Dept', 'Math Dept')
 
     pois.push({
@@ -260,8 +327,8 @@ export function extractPois(
       name,
       namePa: props['name:pa'],
       cat,
-      lat: centroid[1],
-      lon: centroid[0],
+      lat: point[1],
+      lon: point[0],
       osmId: props['@id'],
       buildingType: props.building,
       amenity: props.amenity,
@@ -277,8 +344,13 @@ export function extractPois(
 
   // 2. Cross-reference with curated places if any missing
   for (const cp of curatedPlaces as any[]) {
-    const existing = pois.find((p) => p.name.toLowerCase() === cp.name.toLowerCase() || p.id === cp.id)
-    if (!existing) {
+    const nameKey = placeNameKey(cp.name)
+    const exact = pois.find((p) => placeNameKey(p.name) === nameKey || p.id === cp.id)
+    const alternate = exact ? [] : pois.filter((p) => p.osmId && p.aliases?.some((alias) => placeNameKey(alias) === nameKey))
+    const existing = exact ?? (alternate.length === 1 ? alternate[0] : undefined)
+    if (existing) {
+      existing.aliases = [...new Set([...(existing.aliases ?? []), cp.name, ...(cp.aliases ?? [])])]
+    } else {
       pois.push({
         id: cp.id,
         name: cp.name,
@@ -377,7 +449,7 @@ export function poisToGeoJSON(pois: Poi[], activeCategory: CategoryKey | 'all'):
         cat: p.cat,
         color: CATEGORIES[p.cat]?.color || '#9ea7b3',
         icon: CATEGORIES[p.cat]?.icon || '📍',
-        pin: CATEGORIES[p.cat]?.pin ?? true,
+        pin: activeCategory !== 'all' || (CATEGORIES[p.cat]?.pin ?? true),
       },
     })),
   }

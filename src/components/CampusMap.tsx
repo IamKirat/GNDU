@@ -71,7 +71,7 @@ export default function CampusMap() {
         const geo: GeoDatasets = { boundary, roads, buildings, landUse }
         setGeoData(geo)
 
-        const extractedPois = extractPois(buildings, places)
+        const extractedPois = extractPois(buildings, places, landUse)
         setPois(extractedPois)
 
         const graph = buildGraphFromRoads(filterRoadsToCampus(routingRoads, boundary))
@@ -146,7 +146,8 @@ export default function CampusMap() {
         const feature = e.features[0]
         const name = feature.properties?.name
         if (name) {
-          const match = pois.find((p) => p.name === name || p.osmId === feature.properties?.['@id'])
+          const osmId = feature.properties?.['@id']
+          const match = osmId ? pois.find((p) => p.osmId === osmId) : pois.find((p) => p.name === name)
           if (match) {
             setSelectedPoi(match)
             map.flyTo({ center: [match.lon, match.lat], zoom: 17, duration: 800 })

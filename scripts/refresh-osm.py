@@ -26,15 +26,24 @@ ENDPOINTS = (
 COPYRIGHT = "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
 MAJOR_ROADS = {"trunk", "primary", "secondary", "trunk_link", "primary_link", "secondary_link"}
 PARKING = {"parking", "bicycle_parking", "motorcycle_parking"}
+FOOD = {"cafe", "restaurant", "fast_food"}
+FEATURE_AMENITIES = PARKING | FOOD | {"fountain", "drinking_water", "bus_station"}
+GATES = {"gate", "lift_gate", "swing_gate", "bollard"}
+FARMLAND = {"farmland", "farmyard", "orchard", "allotments"}
 SPORTS = {"pitch", "stadium", "sports_centre", "playground", "track", "recreation_ground"}
 GREEN_LEISURE = {"park", "garden", "nature_reserve"}
 GREEN_LAND = {"grass", "greenery", "village_green"}
+FEATURE_LANDUSE = FARMLAND | GREEN_LAND | {"recreation_ground", "construction"}
 QUERY = f"""[out:json][timeout:45];
 (
   way[highway]({BOUNDS});
-  nwr["amenity"~"^({'|'.join(sorted(PARKING))})$"]({BOUNDS});
-  nwr["leisure"~"^({'|'.join(sorted(SPORTS | GREEN_LEISURE))})$"]({BOUNDS});
-  nwr["landuse"~"^({'|'.join(sorted(GREEN_LAND | {'recreation_ground'}))})$"]({BOUNDS});
+  nwr["amenity"~"^({'|'.join(sorted(FEATURE_AMENITIES))})$"]({BOUNDS});
+  node["barrier"~"^({'|'.join(sorted(GATES))})$"]({BOUNDS});
+  nwr[historic=aircraft]({BOUNDS});
+  nwr[man_made=aircraft]({BOUNDS});
+  nwr["tourism"~"^(artwork|theme_park)$"]({BOUNDS});
+  nwr["leisure"~"^({'|'.join(sorted(SPORTS | GREEN_LEISURE | {'swimming_pool'}))})$"]({BOUNDS});
+  nwr["landuse"~"^({'|'.join(sorted(FEATURE_LANDUSE))})$"]({BOUNDS});
   wr[building]["building"!="no"]({BOUNDS});
 );
 out geom;"""
@@ -147,9 +156,29 @@ def feature(element, geometry, **properties):
 def land_kind(tags):
     if tags.get("amenity") in PARKING:
         return "parking"
+    if tags.get("amenity") == "fountain":
+        return "fountains"
+    if tags.get("amenity") == "drinking_water":
+        return "water"
+    if tags.get("amenity") in FOOD:
+        return "canteen"
+    if tags.get("amenity") == "bus_station":
+        return "transport"
+    if tags.get("barrier") in GATES:
+        return "gates"
+    if tags.get("historic") == "aircraft" or tags.get("man_made") == "aircraft":
+        return "historic"
+    if tags.get("tourism") == "artwork":
+        return "artwork"
+    if tags.get("landuse") == "construction":
+        return "construction"
+    if tags.get("landuse") in FARMLAND:
+        return "farms"
     if tags.get("leisure") in SPORTS or tags.get("landuse") == "recreation_ground":
         return "ground"
-    if tags.get("leisure") in GREEN_LEISURE or tags.get("landuse") in GREEN_LAND:
+    if tags.get("leisure") == "swimming_pool":
+        return "pool"
+    if tags.get("leisure") in GREEN_LEISURE or tags.get("landuse") in GREEN_LAND or tags.get("tourism") == "theme_park":
         return "green"
     return None
 
@@ -161,7 +190,7 @@ def map_datasets(elements, campus):
         element_type = element["type"]
         kind = land_kind(tags)
         highway = tags.get("highway")
-        if element_type == "node" and kind == "parking":
+        if element_type == "node" and kind:
             point = Point(element["lon"], element["lat"])
             if campus.covers(point):
                 datasets["land-use"].append(feature(element, point, kind=kind))
