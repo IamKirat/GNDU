@@ -84,6 +84,17 @@ src/
   main.tsx             Application entry point
 ```
 
+## OpenStreetMap refresh
+
+The **Refresh OpenStreetMap** workflow checks for new campus data hourly. To run
+it immediately, open **Actions → Refresh OpenStreetMap → Run workflow** and
+select the default branch. The workflow pushes updated map files only after a
+successful production build, and the connected Vercel project deploys that push.
+
+The refresh uses the checked-in campus outline and preserves nearby major
+roads. It updates buildings, roads, walking paths, grounds, and parking.
+The campus outline and the curated places directory are maintained in the repo.
+
 ## Contributing
 
 Most of the physical world — academic departments, water coolers, cycle stands, ramps, opening hours, sports facilities — belongs in **OpenStreetMap** rather than here. Map it there and it can be included in the dataset, along with every other OSM consumer.

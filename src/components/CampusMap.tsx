@@ -51,28 +51,30 @@ export default function CampusMap() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [boundaryRes, roadsRes, buildingsRes, placesRes] = await Promise.all([
+        const [boundaryRes, roadsRes, routingRoadsRes, buildingsRes, landUseRes, placesRes] = await Promise.all([
           fetch('/data/boundary.geojson'),
           fetch('/data/roads.geojson'),
+          fetch('/data/routing-roads.geojson'),
           fetch('/data/buildings.geojson'),
+          fetch('/data/land-use.geojson'),
           fetch('/data/places.json'),
         ])
 
         const boundary = (await boundaryRes.json()) as GeoJSON.FeatureCollection
-        const rawRoads = (await roadsRes.json()) as GeoJSON.FeatureCollection
+        const roads = (await roadsRes.json()) as GeoJSON.FeatureCollection
+        const routingRoads = (await routingRoadsRes.json()) as GeoJSON.FeatureCollection
         const buildings = (await buildingsRes.json()) as GeoJSON.FeatureCollection
+        const landUse = (await landUseRes.json()) as GeoJSON.FeatureCollection
         const places = (await placesRes.json()) as Array<{ id: string; name: string; category: string }>
 
-        // Filter roads strictly to GNDU campus boundary
-        const roads = filterRoadsToCampus(rawRoads, boundary)
 
-        const geo: GeoDatasets = { boundary, roads, buildings }
+        const geo: GeoDatasets = { boundary, roads, buildings, landUse }
         setGeoData(geo)
 
         const extractedPois = extractPois(buildings, places)
         setPois(extractedPois)
 
-        const graph = buildGraphFromRoads(roads)
+        const graph = buildGraphFromRoads(filterRoadsToCampus(routingRoads, boundary))
         const builtRouter = new Router(graph)
         setRouter(builtRouter)
 

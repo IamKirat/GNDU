@@ -85,4 +85,5 @@ export interface GeoDatasets {
   boundary: GeoJSON.FeatureCollection
   buildings: GeoJSON.FeatureCollection
   roads: GeoJSON.FeatureCollection
+  landUse: GeoJSON.FeatureCollection
 }

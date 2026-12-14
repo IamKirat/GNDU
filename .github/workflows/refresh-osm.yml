@@ -1,0 +1,65 @@
+name: Refresh OpenStreetMap
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/refresh-osm.yml
+      - scripts/refresh-osm.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-openstreetmap
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Refresh campus GeoJSON
+        id: refresh
+        run: |
+          python -m pip install 'shapely==2.2.0'
+          python scripts/refresh-osm.py
+          if git diff --quiet -- public/data/buildings.geojson public/data/roads.geojson public/data/land-use.geojson public/data/routing-roads.geojson; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v6
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Verify production build
+        if: steps.refresh.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Push updated map data
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- public/data/buildings.geojson public/data/roads.geojson public/data/land-use.geojson public/data/routing-roads.geojson
+          git commit -m 'Refresh campus map from OpenStreetMap'
+          git push origin "HEAD:$DEFAULT_BRANCH"

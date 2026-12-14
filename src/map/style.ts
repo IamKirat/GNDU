@@ -1,4 +1,4 @@
-import type { StyleSpecification } from 'maplibre-gl'
+import type { FilterSpecification, StyleSpecification } from 'maplibre-gl'
 import type { GeoDatasets } from '../types'
 
 export const PALETTE = {
@@ -6,9 +6,16 @@ export const PALETTE = {
     bg: '#06080c',
     campus: '#0d121a',
     boundary: '#1c2636',
-    road: '#1c2534',
-    roadCase: '#0a0d13',
-    path: '#161e2b',
+    road: '#303e50',
+    roadCase: '#111722',
+    arterial: '#625445',
+    path: '#626f80',
+    ground: '#233b32',
+    green: '#192a25',
+    groundEdge: '#35574a',
+    parking: '#202f46',
+    parkingEdge: '#3a587c',
+    parkingLabel: '#a9c9f4',
     building: '#151d28',
     buildingEdge: '#222e40',
     named: '#1b2535',
@@ -25,7 +32,14 @@ export const PALETTE = {
     boundary: '#a8a294',
     road: '#ffffff',
     roadCase: '#c8c3b7',
-    path: '#ffffff',
+    arterial: '#f3d5a5',
+    path: '#8c745d',
+    ground: '#cde4ce',
+    green: '#dcebd5',
+    groundEdge: '#92b79c',
+    parking: '#dce5f0',
+    parkingEdge: '#a3b7d0',
+    parkingLabel: '#2c5687',
     building: '#dedbd3',
     buildingEdge: '#c4bfb3',
     named: '#d5d0c5',
@@ -44,6 +58,14 @@ export function buildMapStyle(
   theme: 'dark' | 'light' = 'dark'
 ): StyleSpecification {
   const C = PALETTE[theme]
+  const isPath: FilterSpecification = [
+    'in', ['get', 'highway'], ['literal', ['footway', 'path', 'cycleway', 'bridleway', 'steps', 'track']],
+  ]
+  const isRoad: FilterSpecification = ['!', isPath]
+  const boundary = geo.boundary.features[0]?.geometry
+  const isOnCampus: FilterSpecification = boundary?.type === 'Polygon'
+    ? ['within', boundary]
+    : ['literal', true]
 
   return {
     version: 8,
@@ -59,6 +81,10 @@ export function buildMapStyle(
       'gndu-buildings': {
         type: 'geojson',
         data: geo.buildings,
+      },
+      'gndu-land-use': {
+        type: 'geojson',
+        data: geo.landUse,
       },
       'gndu-pois': {
         type: 'geojson',
@@ -111,11 +137,21 @@ export function buildMapStyle(
         },
       },
 
+      {
+        id: 'gndu-land-use-fill',
+        type: 'fill',
+        source: 'gndu-land-use',
+        paint: {
+          'fill-color': ['match', ['get', 'kind'], 'parking', C.parking, 'green', C.green, C.ground],
+          'fill-outline-color': ['match', ['get', 'kind'], 'parking', C.parkingEdge, C.groundEdge],
+        },
+      },
       // 3. Road Casings (Subtle edge depth)
       {
         id: 'gndu-roads-casing',
         type: 'line',
         source: 'gndu-roads',
+        filter: isRoad,
         layout: {
           'line-cap': 'round',
           'line-join': 'round',
@@ -138,6 +174,7 @@ export function buildMapStyle(
         id: 'gndu-roads-core',
         type: 'line',
         source: 'gndu-roads',
+        filter: isRoad,
         layout: {
           'line-cap': 'round',
           'line-join': 'round',
@@ -146,9 +183,7 @@ export function buildMapStyle(
           'line-color': [
             'match',
             ['get', 'highway'],
-            'footway', C.path,
-            'path', C.path,
-            'service', C.road,
+            ['trunk', 'primary', 'secondary', 'trunk_link', 'primary_link', 'secondary_link'], C.arterial,
             C.road,
           ],
           'line-width': [
@@ -162,6 +197,18 @@ export function buildMapStyle(
         },
       },
 
+      {
+        id: 'gndu-paths',
+        type: 'line',
+        source: 'gndu-roads',
+        filter: isPath,
+        layout: { 'line-join': 'round' },
+        paint: {
+          'line-color': C.path,
+          'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.7, 16, 1.5, 19, 3],
+          'line-dasharray': [2, 1.5],
+        },
+      },
       // 5. Buildings Fill (Named vs Unnamed building hierarchy)
       {
         id: 'gndu-buildings-fill',
@@ -224,6 +271,7 @@ export function buildMapStyle(
         id: 'gndu-poi-dots',
         type: 'circle',
         source: 'gndu-pois',
+        filter: isOnCampus,
         paint: {
           'circle-radius': [
             'interpolate',
@@ -266,7 +314,7 @@ export function buildMapStyle(
         type: 'symbol',
         source: 'gndu-pois',
         minzoom: 14.2,
-        filter: ['==', ['get', 'pin'], true],
+        filter: ['all', ['==', ['get', 'pin'], true], isOnCampus],
         layout: {
           'text-field': ['get', 'name'],
           'text-size': [
@@ -288,6 +336,22 @@ export function buildMapStyle(
           'text-color': C.label,
           'text-halo-color': C.labelHalo,
           'text-halo-width': 1.8,
+        },
+      },
+      {
+        id: 'gndu-land-use-labels',
+        type: 'symbol',
+        source: 'gndu-land-use',
+        minzoom: 15.5,
+        layout: {
+          'text-field': ['coalesce', ['get', 'name'], ['case', ['==', ['get', 'kind'], 'parking'], 'P', '']],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 15.5, 10, 18, 13],
+          'text-max-width': 10,
+        },
+        paint: {
+          'text-color': ['match', ['get', 'kind'], 'parking', C.parkingLabel, C.label],
+          'text-halo-color': C.labelHalo,
+          'text-halo-width': 1.2,
         },
       },
     ],
