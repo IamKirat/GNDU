@@ -2,6 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-13T21:20:59Z",
   "features": [
     {"type":"Feature","properties":{"@id":"way/44797855","bridge":"yes","highway":"secondary","layer":"1","ref":"MDR65","source":"Yahoo hires"},"geometry":{"type":"LineString","coordinates":[[74.8228497,31.6460002],[74.822544,31.6460931]]},"id":"way/44797855"},
     {"type":"Feature","properties":{"@id":"way/86473375","highway":"unclassified"},"geometry":{"type":"LineString","coordinates":[[74.82720809726516,31.644433786863218],[74.8271702,31.6443687]]},"id":"way/86473375"},

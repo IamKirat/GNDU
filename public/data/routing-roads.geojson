@@ -2,6 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-13T21:20:59Z",
   "features": [
     {"type":"Feature","properties":{"@id":"way/86473375","highway":"unclassified"},"geometry":{"type":"LineString","coordinates":[[74.8325262,31.6510148],[74.8323565,31.6508562],[74.8317306,31.6502712],[74.8309159,31.6494939],[74.8302108,31.6488342],[74.8300271,31.6486547],[74.8295839,31.6482473],[74.8294073,31.6480774],[74.8293314,31.6480063],[74.8292446,31.647908],[74.8291451,31.6477601],[74.8290797,31.6476483],[74.8282946,31.6462782],[74.8278823,31.6455917],[74.8271702,31.6443687]]},"id":"way/86473375"},
     {"type":"Feature","properties":{"@id":"way/201981696","highway":"path"},"geometry":{"type":"LineString","coordinates":[[74.8114437,31.6433331],[74.8113235,31.643315],[74.8113235,31.6430682],[74.8114722,31.6387534],[74.8114225,31.6378073],[74.8107013,31.6378253],[74.8107774,31.6366746]]},"id":"way/201981696"},
