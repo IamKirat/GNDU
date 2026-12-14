@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type * as GeoJSON from 'geojson'
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { CategoryKey, GeoDatasets, Poi, Profile, Route } from '../types'
 import { CATEGORIES, extractPois, buildGraphFromRoads, filterRoadsToCampus, poisToGeoJSON } from '../data/dataProcessor'
 import { Router } from '../route/router'
