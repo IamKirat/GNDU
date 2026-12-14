@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
-  "timestamp": "2026-12-13T21:20:59Z",
+  "timestamp": "2026-12-14T22:30:05Z",
   "features": [
     {"type":"Feature","properties":{"@id":"way/645712447","addr:city":"Amritsar","addr:postcode":"143005","amenity":"library","building":"yes","internet_access":"wired","name":"Bhai Gurdas Library","name:etymology:wikidata":"Q192302","opening_hours":"Mo-Fr 09:00-21:00; Sa-Su 09:00-17:00; PH 09:00-17:00","website":"https://library.gndu.ac.in/","wheelchair":"yes"},"geometry":{"type":"Polygon","coordinates":[[[74.8252081,31.6359906],[74.8259029,31.6360646],[74.8259881,31.6354855],[74.8252933,31.6354113],[74.8252548,31.6356841],[74.8252482,31.6357177],[74.8252081,31.6359906]]]},"id":"way/645712447"},
     {"type":"Feature","properties":{"@id":"way/729532810","building":"yes","name":"Sri Guru Granth Sahib Bhawan","name:pa":"ਸ਼੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਭਵਨ"},"geometry":{"type":"Polygon","coordinates":[[[74.8279265,31.6351833],[74.828492,31.6352424],[74.8285579,31.6347844],[74.828509,31.6347793],[74.8279925,31.6347254],[74.8279265,31.6351833]]]},"id":"way/729532810"},
@@ -30,6 +30,7 @@
     {"type":"Feature","properties":{"@id":"way/1564216716","building":"yes","name":"Canteen"},"geometry":{"type":"Polygon","coordinates":[[[74.8254965,31.6321951],[74.8255181,31.6320685],[74.8253018,31.632057],[74.8252843,31.6321716],[74.8254965,31.6321951]]]},"id":"way/1564216716"},
     {"type":"Feature","properties":{"@id":"way/1564216720","building":"yes","name":"Department Of Mathematics"},"geometry":{"type":"Polygon","coordinates":[[[74.8231737,31.6344417],[74.8231982,31.6343168],[74.8235767,31.6343514],[74.8235653,31.6344692],[74.8231737,31.6344417]]]},"id":"way/1564216720"},
     {"type":"Feature","properties":{"@id":"way/1564216721","building":"yes","name":"Guru Ram Das School Of Planning"},"geometry":{"type":"Polygon","coordinates":[[[74.8229278,31.6344181],[74.8231737,31.6344417],[74.8231982,31.6343168],[74.8229359,31.6343076],[74.8229278,31.6344181]]]},"id":"way/1564216721"},
-    {"type":"Feature","properties":{"@id":"way/1564216722","building":"yes","name":"Department Of Pharmaceutical Sciences"},"geometry":{"type":"Polygon","coordinates":[[[74.8228643,31.6349307],[74.8228804,31.6348065],[74.8231937,31.6348248],[74.8231829,31.6349481],[74.8230735,31.6349444],[74.8229093,31.6349326],[74.8228643,31.6349307]]]},"id":"way/1564216722"}
+    {"type":"Feature","properties":{"@id":"way/1564216722","building":"yes","name":"Department Of Pharmaceutical Sciences"},"geometry":{"type":"Polygon","coordinates":[[[74.8228643,31.6349307],[74.8228804,31.6348065],[74.8231937,31.6348248],[74.8231829,31.6349481],[74.8230735,31.6349444],[74.8229093,31.6349326],[74.8228643,31.6349307]]]},"id":"way/1564216722"},
+    {"type":"Feature","properties":{"@id":"way/1594471220","building":"warehouse","name":"Workshop"},"geometry":{"type":"Polygon","coordinates":[[[74.813502,31.6426389],[74.8134766,31.6422458],[74.8137192,31.6422158],[74.8137388,31.6426305],[74.813502,31.6426389]]]},"id":"way/1594471220"}
   ]
 }
