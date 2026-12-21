@@ -56,6 +56,23 @@ export interface Poi {
   address?: string
 }
 
+export interface Faculty {
+  name: string
+  department: string
+  designation: string
+  research_interests: string
+  email: string
+  photo_url: string
+  profile_url: string
+  resume_url: string
+  source_url: string
+  faculty_id: string
+}
+
+export interface FacultyExport {
+  faculties: Faculty[]
+}
+
 export interface CampusMeta {
   name: string
   subtitle: string

@@ -1,7 +1,7 @@
-import type { CategoryKey, Poi } from '../types'
+import type { CategoryKey, Faculty, Poi } from '../types'
 import { parseOpeningHours } from './hours'
 
-export type DocKind = 'place' | 'category' | 'action' | 'intent'
+export type DocKind = 'place' | 'faculty' | 'category' | 'action' | 'intent'
 
 export interface SearchDoc {
   kind: DocKind
@@ -14,6 +14,7 @@ export interface SearchDoc {
   lat?: number
   lon?: number
   poi?: Poi
+  faculty?: Faculty
   boost: number
   action?: () => void
 }
@@ -123,7 +124,7 @@ function scoreDoc(doc: SearchDoc, q: string, qWords: string[]): SearchHit | null
 export class SearchEngine {
   readonly docs: SearchDoc[] = []
 
-  constructor(pois: Poi[], categories: Record<string, { label: string }>) {
+  constructor(pois: Poi[], categories: Record<string, { label: string }>, faculty: Faculty[] = []) {
     // 1. Index POIs
     for (const poi of pois) {
       const keys: string[] = [
@@ -170,7 +171,25 @@ export class SearchEngine {
       })
     }
 
-    // 2. Index Categories for quick filtering
+    // 2. Index the public GNDU faculty records alongside campus places.
+    for (const person of faculty) {
+      const title = person.name.trim()
+      if (!title) continue
+      const designation = person.designation.replace(/^Designation:\s*/i, '').trim()
+      const department = person.department.replace(/^Department of\s*/i, '').trim()
+      this.docs.push({
+        kind: 'faculty',
+        id: `faculty-${person.faculty_id || title}`,
+        title,
+        sub: [designation, department].filter(Boolean).join(' · '),
+        hay: [title, person.department, designation, person.research_interests, person.email].join(' ').toLowerCase(),
+        keys: [...words(title), ...words(person.department)],
+        faculty: person,
+        boost: 24,
+      })
+    }
+
+    // 3. Index Categories for quick filtering
     for (const [k, v] of Object.entries(categories)) {
       this.docs.push({
         kind: 'category',
@@ -185,7 +204,7 @@ export class SearchEngine {
     }
   }
 
-  search(query: string, limit = 15): SearchHit[] {
+  search(query: string, limit = 100): SearchHit[] {
     const q = lower(query.trim())
     if (!q) {
       // Default top suggestions
