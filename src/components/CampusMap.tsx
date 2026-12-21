@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import * as maplibregl from 'maplibre-gl'
 import type * as GeoJSON from 'geojson'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import type { CategoryKey, GeoDatasets, Poi, Profile, Route } from '../types'
+import type { CategoryKey, Faculty, FacultyExport, GeoDatasets, Poi, Profile, Route } from '../types'
 import { CATEGORIES, extractPois, buildGraphFromRoads, filterRoadsToCampus, poisToGeoJSON } from '../data/dataProcessor'
 import { Router } from '../route/router'
 import { SearchEngine } from '../search/engine'
@@ -10,6 +10,7 @@ import { buildMapStyle } from '../map/style'
 import { Header } from './Header'
 import { CommandPalette } from './CommandPalette'
 import { PlaceDetailPanel } from './PlaceDetailPanel'
+import { FacultyDetailPanel } from './FacultyDetailPanel'
 import { RoutePanel } from './RoutePanel'
 import { LayerToggle } from './LayerToggle'
 
@@ -37,6 +38,7 @@ export default function CampusMap() {
   const [searchEngine, setSearchEngine] = useState<SearchEngine | null>(null)
 
   const [selectedPoi, setSelectedPoi] = useState<Poi | null>(null)
+  const [selectedFaculty, setSelectedFaculty] = useState<Faculty | null>(null)
   const [activeCategory, setActiveCategory] = useState<CategoryKey | 'all'>('all')
 
   const [isSearchOpen, setIsSearchOpen] = useState(false)
@@ -51,13 +53,14 @@ export default function CampusMap() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [boundaryRes, roadsRes, routingRoadsRes, buildingsRes, landUseRes, placesRes] = await Promise.all([
+        const [boundaryRes, roadsRes, routingRoadsRes, buildingsRes, landUseRes, placesRes, facultyRes] = await Promise.all([
           fetch('/data/boundary.geojson'),
           fetch('/data/roads.geojson'),
           fetch('/data/routing-roads.geojson'),
           fetch('/data/buildings.geojson'),
           fetch('/data/land-use.geojson'),
           fetch('/data/places.json'),
+          fetch('/data/faculty.json'),
         ])
 
         const boundary = (await boundaryRes.json()) as GeoJSON.FeatureCollection
@@ -66,6 +69,8 @@ export default function CampusMap() {
         const buildings = (await buildingsRes.json()) as GeoJSON.FeatureCollection
         const landUse = (await landUseRes.json()) as GeoJSON.FeatureCollection
         const places = (await placesRes.json()) as Array<{ id: string; name: string; category: string }>
+        const facultyExport = (await facultyRes.json()) as FacultyExport
+        const facultyRecords = facultyExport.faculties || []
 
 
         const geo: GeoDatasets = { boundary, roads, buildings, landUse }
@@ -78,7 +83,7 @@ export default function CampusMap() {
         const builtRouter = new Router(graph)
         setRouter(builtRouter)
 
-        const engine = new SearchEngine(extractedPois, CATEGORIES)
+        const engine = new SearchEngine(extractedPois, CATEGORIES, facultyRecords)
         setSearchEngine(engine)
       } catch (err) {
         console.error('Failed to load GNDU datasets:', err)
@@ -149,6 +154,7 @@ export default function CampusMap() {
           const osmId = feature.properties?.['@id']
           const match = osmId ? pois.find((p) => p.osmId === osmId) : pois.find((p) => p.name === name)
           if (match) {
+            setSelectedFaculty(null)
             setSelectedPoi(match)
             map.flyTo({ center: [match.lon, match.lat], zoom: 17, duration: 800 })
           }
@@ -163,6 +169,7 @@ export default function CampusMap() {
         if (id) {
           const match = pois.find((p) => p.id === id)
           if (match) {
+            setSelectedFaculty(null)
             setSelectedPoi(match)
             map.flyTo({ center: [match.lon, match.lat], zoom: 17, duration: 800 })
           }
@@ -312,6 +319,7 @@ export default function CampusMap() {
       duration: 800,
     })
     setSelectedPoi(null)
+    setSelectedFaculty(null)
   }, [])
 
   const handleDirectionsTo = (poi: Poi) => {
@@ -370,8 +378,13 @@ export default function CampusMap() {
         onClose={() => setIsSearchOpen(false)}
         searchEngine={searchEngine}
         onSelectPoi={(poi) => {
+          setSelectedFaculty(null)
           setSelectedPoi(poi)
           flyToLocation(poi.lat, poi.lon)
+        }}
+        onSelectFaculty={(person) => {
+          setSelectedPoi(null)
+          setSelectedFaculty(person)
         }}
         onRouteToPoi={(poi) => handleDirectionsTo(poi)}
         onSelectCategory={(cat) => setActiveCategory(cat)}
@@ -386,6 +399,13 @@ export default function CampusMap() {
           onDirectionsTo={handleDirectionsTo}
           onDirectionsFrom={handleDirectionsFrom}
           onCenterMap={(p) => flyToLocation(p.lat, p.lon)}
+        />
+      )}
+
+      {selectedFaculty && !isRoutingOpen && (
+        <FacultyDetailPanel
+          faculty={selectedFaculty}
+          onClose={() => setSelectedFaculty(null)}
         />
       )}
 
