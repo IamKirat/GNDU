@@ -15,6 +15,7 @@ export type CategoryKey =
   | 'cycle'
   | 'laundry'
   | 'water'
+  | 'water_tanks'
   | 'transport'
   | 'parks'
   | 'health'
@@ -45,6 +46,7 @@ export interface Poi {
   lat: number
   lon: number
   osmId?: string
+  osmTags?: Record<string, string>
   buildingType?: string
   amenity?: string
   hours?: string

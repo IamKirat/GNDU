@@ -88,6 +88,24 @@ export const PlaceDetailPanel: React.FC<PlaceDetailPanelProps> = ({
             </div>
           )}
         </div>
+
+        {poi.osmTags && Object.keys(poi.osmTags).length > 0 && (
+          <details className="osm-tags">
+            <summary>OpenStreetMap tags</summary>
+            <div className="osm-tag-list">
+              {Object.entries(poi.osmTags).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => (
+                <div className="osm-tag-row" key={key}>
+                  <span>{key}</span><span>{value}</span>
+                </div>
+              ))}
+            </div>
+            {poi.osmId && /^(node|way|relation)\/\d+$/.test(poi.osmId) && (
+              <a href={`https://www.openstreetmap.org/${poi.osmId}`} target="_blank" rel="noopener noreferrer">
+                View on OpenStreetMap ↗
+              </a>
+            )}
+          </details>
+        )}
       </div>
 
       {/* Footer Action Buttons */}

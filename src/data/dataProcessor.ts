@@ -87,6 +87,12 @@ export const CATEGORIES: Record<CategoryKey, CategoryInfo> = {
     icon: '💧',
     pin: false,
   },
+  water_tanks: {
+    label: 'Water tanks',
+    color: '#0ea5e9',
+    icon: '💧',
+    pin: true,
+  },
   transport: {
     label: 'Transport',
     color: '#f43f5e',
@@ -178,6 +184,8 @@ export function classifyPlace(name: string, props: Record<string, any>): Categor
   const a = (props.amenity || '').toLowerCase()
   const b = (props.building || '').toLowerCase()
 
+  if (['water_tower', 'water_tank'].includes(props.man_made) || (props.man_made === 'storage_tank' && ['water', 'drinking_water'].includes(props.content))) return 'water_tanks'
+
   if (a === 'library' || n.includes('library')) return 'library'
   if (a === 'place_of_worship' || n.includes('gurdwara') || n.includes('temple')) return 'worship'
   if (a === 'conference_centre' || n.includes('auditorium') || n.includes('bhavan') || n.includes('theatre complex') || n.includes('hall')) return 'auditorium'
@@ -263,21 +271,25 @@ function landUsePoi(props: Record<string, any>): { cat: CategoryKey; name?: stri
       return { cat: 'parks' }
     case 'water':
       return { cat: 'water', name: 'Drinking water' }
+    case 'water_tank':
+      return { cat: 'water_tanks', name: props.man_made === 'water_tower' ? 'Water tower' : 'Water tank', aliases: ['Water tank', 'Water tower'] }
     case 'canteen':
       return { cat: 'canteen', name: ({ cafe: 'Café', fast_food: 'Fast food' } as Record<string, string>)[props.amenity] ?? 'Restaurant' }
     case 'transport':
       return { cat: 'transport', name: 'Bus station' }
+    case 'other': {
+      const key = ['amenity', 'man_made', 'shop', 'historic', 'tourism', 'leisure', 'landuse', 'natural', 'office', 'craft', 'emergency', 'public_transport', 'power']
+        .find((key) => typeof props[key] === 'string' && props[key] !== 'yes')
+      const value = key ? String(props[key]).replace(/_/g, ' ') : 'OSM feature'
+      const label = key === 'power' ? `power ${value}` : value
+      return { cat: 'other', name: label.charAt(0).toUpperCase() + label.slice(1) }
+    }
   }
 }
 
-function placeNameKey(name: string): string {
-  return name.trim().replace(/\s+\([A-Z0-9]{2,}\)$/, '').toLowerCase()
-}
-
-/** Extracts POIs from OpenStreetMap features and the curated places directory. */
+/** Extracts POIs from OpenStreetMap features. */
 export function extractPois(
   buildingsData: GeoJSON.FeatureCollection,
-  curatedPlaces: Array<{ id: string; name: string; category: string }>,
   landUse: GeoJSON.FeatureCollection
 ): Poi[] {
   const pois: Poi[] = []
@@ -286,7 +298,7 @@ export function extractPois(
   for (const feat of [...buildingsData.features, ...landUse.features]) {
     const props = feat.properties || {}
     const landPoi = landUsePoi(props)
-    const name = props.name || landPoi?.name
+    const name = props.name || landPoi?.name || (props.building ? `Building${props.building === 'yes' ? '' : ` (${String(props.building).replace(/_/g, ' ')})`}` : undefined)
     if (!name) continue
 
     const id = props['@id'] ? props['@id'].replace(/[^a-zA-Z0-9_-]/g, '_') : name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
@@ -300,7 +312,7 @@ export function extractPois(
     if (!point) continue
     seenIds.add(id)
 
-    const cat = landPoi?.cat ?? classifyPlace(name, props)
+    const cat = landPoi?.cat ?? (!props.name && props.building ? 'other' : classifyPlace(name, props))
     const aliases = [...(landPoi?.aliases ?? [])]
     for (const tag of ['name:en', 'alt_name', 'short_name']) {
       if (typeof props[tag] === 'string') {
@@ -330,6 +342,7 @@ export function extractPois(
       lat: point[1],
       lon: point[0],
       osmId: props['@id'],
+      osmTags: Object.fromEntries(Object.entries(props).filter(([key, value]) => key !== '@id' && key !== 'kind' && typeof value === 'string')) as Record<string, string>,
       buildingType: props.building,
       amenity: props.amenity,
       hours: props.opening_hours,
@@ -340,30 +353,6 @@ export function extractPois(
       address: props['addr:city'] ? `${props['addr:city']}, ${props['addr:postcode'] || ''}` : 'GNDU Campus, Amritsar',
       description: props.description || `Key landmark at Guru Nanak Dev University campus.`,
     })
-  }
-
-  // 2. Cross-reference with curated places if any missing
-  for (const cp of curatedPlaces as any[]) {
-    const nameKey = placeNameKey(cp.name)
-    const exact = pois.find((p) => placeNameKey(p.name) === nameKey || p.id === cp.id)
-    const alternate = exact ? [] : pois.filter((p) => p.osmId && p.aliases?.some((alias) => placeNameKey(alias) === nameKey))
-    const existing = exact ?? (alternate.length === 1 ? alternate[0] : undefined)
-    if (existing) {
-      existing.aliases = [...new Set([...(existing.aliases ?? []), cp.name, ...(cp.aliases ?? [])])]
-    } else {
-      pois.push({
-        id: cp.id,
-        name: cp.name,
-        namePa: cp.namePa,
-        cat: (cp.category as CategoryKey) || 'academic',
-        lat: typeof cp.lat === 'number' ? cp.lat : 31.6375,
-        lon: typeof cp.lon === 'number' ? cp.lon : 74.824,
-        hours: cp.hours,
-        aliases: cp.aliases || [],
-        address: cp.address || 'GNDU Campus, Amritsar',
-        description: cp.description || `Key landmark at Guru Nanak Dev University campus.`,
-      })
-    }
   }
 
   return pois

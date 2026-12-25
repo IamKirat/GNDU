@@ -35,7 +35,19 @@ GREEN_LEISURE = {"park", "garden", "nature_reserve"}
 GREEN_LAND = {"grass", "greenery", "village_green"}
 FEATURE_LANDUSE = FARMLAND | GREEN_LAND | {"recreation_ground", "construction"}
 PLACE_SELECTORS = f"""\
-  nwr["amenity"~"^({'|'.join(sorted(FEATURE_AMENITIES))})$"]({BOUNDS});
+  nwr["amenity"]({BOUNDS});
+  nwr["man_made"]({BOUNDS});
+  nwr["shop"]({BOUNDS});
+  nwr["historic"]({BOUNDS});
+  nwr["tourism"]({BOUNDS});
+  nwr["leisure"]({BOUNDS});
+  nwr["landuse"]({BOUNDS});
+  nwr["natural"]({BOUNDS});
+  nwr["office"]({BOUNDS});
+  nwr["craft"]({BOUNDS});
+  nwr["emergency"]({BOUNDS});
+  nwr["public_transport"]({BOUNDS});
+  nwr["power"]({BOUNDS});
   node["barrier"~"^({'|'.join(sorted(GATES))})$"]({BOUNDS});
   nwr[historic=aircraft]({BOUNDS});
   nwr[man_made=aircraft]({BOUNDS});
@@ -159,6 +171,10 @@ def feature(element, geometry, **properties):
 
 
 def land_kind(tags):
+    if tags.get("man_made") in {"water_tower", "water_tank"} or (
+        tags.get("man_made") == "storage_tank" and tags.get("content") in {"water", "drinking_water"}
+    ):
+        return "water_tank"
     if tags.get("amenity") in PARKING:
         return "parking"
     if tags.get("amenity") == "fountain":
@@ -185,6 +201,8 @@ def land_kind(tags):
         return "pool"
     if tags.get("leisure") in GREEN_LEISURE or tags.get("landuse") in GREEN_LAND or tags.get("tourism") == "theme_park":
         return "green"
+    if any(tags.get(key) for key in ("amenity", "man_made", "shop", "historic", "tourism", "leisure", "landuse", "natural", "office", "craft", "emergency", "public_transport", "power")):
+        return "other"
     return None
 
 

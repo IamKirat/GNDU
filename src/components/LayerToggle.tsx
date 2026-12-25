@@ -18,7 +18,6 @@ export const LayerToggle: React.FC<LayerToggleProps> = ({
       <nav id="layers" aria-label="Campus Layers">
         <div id="layer-chips">
           {Object.entries(CATEGORIES)
-            .filter(([key]) => key !== 'other')
             .map(([key, cat]) => {
               const isSelected = activeCategory === key
               return (

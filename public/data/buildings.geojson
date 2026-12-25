@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
-  "timestamp": "2026-12-25T15:26:36Z",
+  "timestamp": "2026-12-25T15:37:58Z",
   "features": [
     {"type":"Feature","properties":{"@id":"way/645712447","addr:city":"Amritsar","addr:postcode":"143005","amenity":"library","building":"yes","internet_access":"wired","name":"Bhai Gurdas Library","name:etymology:wikidata":"Q192302","opening_hours":"Mo-Fr 09:00-21:00; Sa-Su 09:00-17:00; PH 09:00-17:00","website":"https://library.gndu.ac.in/","wheelchair":"yes"},"geometry":{"type":"Polygon","coordinates":[[[74.8252081,31.6359906],[74.8259029,31.6360646],[74.8259881,31.6354855],[74.8252933,31.6354113],[74.8252548,31.6356841],[74.8252482,31.6357177],[74.8252081,31.6359906]]]},"id":"way/645712447"},
     {"type":"Feature","properties":{"@id":"way/729532810","building":"yes","name":"Sri Guru Granth Sahib Bhawan","name:pa":"ਸ਼੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਭਵਨ"},"geometry":{"type":"Polygon","coordinates":[[[74.8279265,31.6351833],[74.828492,31.6352424],[74.8285579,31.6347844],[74.828509,31.6347793],[74.8279925,31.6347254],[74.8279265,31.6351833]]]},"id":"way/729532810"},
