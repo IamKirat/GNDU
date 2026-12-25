@@ -59,7 +59,7 @@ public/
     boundary.geojson   GNDU outer campus boundary polygon
     buildings.geojson  Building footprints and OpenStreetMap attributes
     roads.geojson      Campus road and path segments
-    places.json        Curated landmark directory with coordinates and metadata
+    land-use.geojson   OpenStreetMap grounds and amenities
 src/
   components/
     CampusMap.tsx        MapLibre map container and layer coordination
@@ -96,13 +96,16 @@ roads. It updates buildings, roads, walking paths, grounds, parking, farms,
 construction areas, historic aircraft, fountains, and gates.
 If the full extract fails, the workflow tries the smaller buildings and
 amenities extract and keeps the last successful road and routing data.
-The campus outline and the curated places directory are maintained in the repo.
+The campus outline is maintained in the repo. Map pins and place search results
+use the OpenStreetMap building and amenity extracts.
 
 ## Contributing
 
 Most of the physical world — academic departments, water coolers, cycle stands, ramps, opening hours, sports facilities — belongs in **OpenStreetMap** rather than here. Map it there and it can be included in the dataset, along with every other OSM consumer.
 
-For anything OSM will not take or campus-specific metadata (such as Punjabi names, local acronyms, office locations), add it to `public/data/places.json` with surveyed `lat`/`lon`. Coordinates must come from actual surveys or verified university publications; nothing invented.
+Add or correct physical places and their names in OpenStreetMap. The hourly
+refresh imports them into the map. The legacy `public/data/places.json` file
+is no longer used for map pins or place search results.
 
 For UI enhancements, routing adjustments, or bug fixes, feel free to submit an issue or pull request.
 

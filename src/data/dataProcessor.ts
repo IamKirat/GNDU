@@ -270,14 +270,9 @@ function landUsePoi(props: Record<string, any>): { cat: CategoryKey; name?: stri
   }
 }
 
-function placeNameKey(name: string): string {
-  return name.trim().replace(/\s+\([A-Z0-9]{2,}\)$/, '').toLowerCase()
-}
-
-/** Extracts POIs from OpenStreetMap features and the curated places directory. */
+/** Extracts POIs from OpenStreetMap features. */
 export function extractPois(
   buildingsData: GeoJSON.FeatureCollection,
-  curatedPlaces: Array<{ id: string; name: string; category: string }>,
   landUse: GeoJSON.FeatureCollection
 ): Poi[] {
   const pois: Poi[] = []
@@ -340,30 +335,6 @@ export function extractPois(
       address: props['addr:city'] ? `${props['addr:city']}, ${props['addr:postcode'] || ''}` : 'GNDU Campus, Amritsar',
       description: props.description || `Key landmark at Guru Nanak Dev University campus.`,
     })
-  }
-
-  // 2. Cross-reference with curated places if any missing
-  for (const cp of curatedPlaces as any[]) {
-    const nameKey = placeNameKey(cp.name)
-    const exact = pois.find((p) => placeNameKey(p.name) === nameKey || p.id === cp.id)
-    const alternate = exact ? [] : pois.filter((p) => p.osmId && p.aliases?.some((alias) => placeNameKey(alias) === nameKey))
-    const existing = exact ?? (alternate.length === 1 ? alternate[0] : undefined)
-    if (existing) {
-      existing.aliases = [...new Set([...(existing.aliases ?? []), cp.name, ...(cp.aliases ?? [])])]
-    } else {
-      pois.push({
-        id: cp.id,
-        name: cp.name,
-        namePa: cp.namePa,
-        cat: (cp.category as CategoryKey) || 'academic',
-        lat: typeof cp.lat === 'number' ? cp.lat : 31.6375,
-        lon: typeof cp.lon === 'number' ? cp.lon : 74.824,
-        hours: cp.hours,
-        aliases: cp.aliases || [],
-        address: cp.address || 'GNDU Campus, Amritsar',
-        description: cp.description || `Key landmark at Guru Nanak Dev University campus.`,
-      })
-    }
   }
 
   return pois

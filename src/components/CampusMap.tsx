@@ -53,13 +53,12 @@ export default function CampusMap() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [boundaryRes, roadsRes, routingRoadsRes, buildingsRes, landUseRes, placesRes, facultyRes] = await Promise.all([
+        const [boundaryRes, roadsRes, routingRoadsRes, buildingsRes, landUseRes, facultyRes] = await Promise.all([
           fetch('/data/boundary.geojson'),
           fetch('/data/roads.geojson'),
           fetch('/data/routing-roads.geojson'),
           fetch('/data/buildings.geojson'),
           fetch('/data/land-use.geojson'),
-          fetch('/data/places.json'),
           fetch('/data/faculty.json'),
         ])
 
@@ -68,7 +67,6 @@ export default function CampusMap() {
         const routingRoads = (await routingRoadsRes.json()) as GeoJSON.FeatureCollection
         const buildings = (await buildingsRes.json()) as GeoJSON.FeatureCollection
         const landUse = (await landUseRes.json()) as GeoJSON.FeatureCollection
-        const places = (await placesRes.json()) as Array<{ id: string; name: string; category: string }>
         const facultyExport = (await facultyRes.json()) as FacultyExport
         const facultyRecords = facultyExport.faculties || []
 
@@ -76,7 +74,7 @@ export default function CampusMap() {
         const geo: GeoDatasets = { boundary, roads, buildings, landUse }
         setGeoData(geo)
 
-        const extractedPois = extractPois(buildings, places, landUse)
+        const extractedPois = extractPois(buildings, landUse)
         setPois(extractedPois)
 
         const graph = buildGraphFromRoads(filterRoadsToCampus(routingRoads, boundary))
