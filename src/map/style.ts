@@ -155,7 +155,7 @@ export function buildMapStyle(
             'farms', C.farmland,
             'construction', C.construction,
             'historic', C.historic,
-            ['fountains', 'pool'], C.fountain,
+            ['fountains', 'pool', 'water_tank'], C.fountain,
             C.ground,
           ],
           'fill-outline-color': ['match', ['get', 'kind'], 'parking', C.parkingEdge, C.groundEdge],

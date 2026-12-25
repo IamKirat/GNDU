@@ -93,7 +93,9 @@ successful production build, and the connected Vercel project deploys that push.
 
 The refresh uses the checked-in campus outline and preserves nearby major
 roads. It updates buildings, roads, walking paths, grounds, parking, farms,
-construction areas, historic aircraft, fountains, and gates.
+construction areas, historic aircraft, fountains, gates, water tanks, and other
+mapped amenities and features. Open a place and expand **OpenStreetMap tags**
+to see its original tags and link to the OSM element.
 If the full extract fails, the workflow tries the smaller buildings and
 amenities extract and keeps the last successful road and routing data.
 The campus outline is maintained in the repo. Map pins and place search results
