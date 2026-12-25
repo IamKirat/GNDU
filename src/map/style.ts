@@ -147,6 +147,9 @@ export function buildMapStyle(
         id: 'gndu-land-use-fill',
         type: 'fill',
         source: 'gndu-land-use',
+        filter: ['in', ['get', 'kind'], ['literal', [
+          'parking', 'green', 'farms', 'construction', 'historic', 'fountains', 'pool', 'water_tank', 'ground',
+        ]]],
         paint: {
           'fill-color': [
             'match', ['get', 'kind'],
