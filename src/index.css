@@ -5,22 +5,22 @@
 
 :root {
   color-scheme: dark;
-  --bg: #06080c;
-  --bg-1: rgba(14, 19, 27, 0.82);
-  --bg-panel: rgba(13, 18, 26, 0.92);
-  --bg-2: rgba(22, 29, 41, 0.7);
-  --bg-hover: rgba(30, 41, 59, 0.5);
+  --bg: #0b0d10;
+  --bg-1: rgba(16, 20, 26, 0.88);
+  --bg-panel: rgba(16, 20, 26, 0.96);
+  --bg-2: rgba(24, 29, 37, 0.8);
+  --bg-hover: rgba(42, 49, 61, 0.5);
   --line: rgba(255, 255, 255, 0.08);
   --line-2: rgba(255, 255, 255, 0.14);
-  --fg: #e2e8f0;
-  --fg-2: #94a3b8;
-  --fg-3: #64748b;
-  --accent: #4ade80;
+  --fg: #d8dee8;
+  --fg-2: #aab2bf;
+  --fg-3: #778393;
+  --accent: #3fb950;
   --danger: #ef4444;
   --route: #38bdf8;
   --scrim: rgba(3, 5, 8, 0.7);
   --lift: 0 16px 40px rgba(0, 0, 0, 0.5);
-  --halo: #06080c;
+  --halo: #0b0d10;
 
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
