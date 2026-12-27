@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
-  "timestamp": "2026-12-25T15:26:36Z",
+  "timestamp": "2026-12-27T18:37:36Z",
   "features": [
     {"type":"Feature","properties":{"@id":"way/44797855","bridge":"yes","highway":"secondary","layer":"1","ref":"MDR65","source":"Yahoo hires"},"geometry":{"type":"LineString","coordinates":[[74.8228497,31.6460002],[74.822544,31.6460931]]},"id":"way/44797855"},
     {"type":"Feature","properties":{"@id":"way/86473375","highway":"unclassified"},"geometry":{"type":"LineString","coordinates":[[74.82720809726516,31.644433786863218],[74.8271702,31.6443687]]},"id":"way/86473375"},
@@ -87,7 +87,7 @@
     {"type":"Feature","properties":{"@id":"way/1047248136","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8271524,31.6399279],[74.8273822,31.638499],[74.8273793,31.6384567],[74.8273486,31.6384291],[74.8273078,31.6384145],[74.8269932,31.638375],[74.8269528,31.6383625],[74.8269288,31.6383399],[74.8269186,31.6383048],[74.8269778,31.6378791]]},"id":"way/1047248136"},
     {"type":"Feature","properties":{"@id":"way/1047248137","highway":"residential","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8260443,31.6377852],[74.8260084,31.6380269]]},"id":"way/1047248137"},
     {"type":"Feature","properties":{"@id":"way/1047248138","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8278561,31.6400958],[74.8292065,31.6402754]]},"id":"way/1047248138"},
-    {"type":"Feature","properties":{"@id":"way/1047248144","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8284038,31.6342792],[74.8285031,31.6336702],[74.8286214,31.6328392]]},"id":"way/1047248144"},
+    {"type":"Feature","properties":{"@id":"way/1047248144","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8284038,31.6342792],[74.8285031,31.6336702],[74.8287073,31.6328635]]},"id":"way/1047248144"},
     {"type":"Feature","properties":{"@id":"way/1047248145","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8298961,31.6344515],[74.8292588,31.6343822],[74.8287506,31.6343218]]},"id":"way/1047248145"},
     {"type":"Feature","properties":{"@id":"way/1047248146","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.8223919,31.6357437],[74.8231838,31.6358047],[74.8233864,31.635853],[74.8237086,31.6358902],[74.8238041,31.6359012]]},"id":"way/1047248146"},
     {"type":"Feature","properties":{"@id":"way/1047372912","highway":"service","source":"maxar"},"geometry":{"type":"LineString","coordinates":[[74.81219136502784,31.642712629637913],[74.8121945,31.6421089],[74.81220036038025,31.64193007732994]]},"id":"way/1047372912"},

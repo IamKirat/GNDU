@@ -2,7 +2,7 @@
   "type": "FeatureCollection",
   "generator": "OpenStreetMap API",
   "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
-  "timestamp": "2026-12-25T15:37:58Z",
+  "timestamp": "2026-12-27T18:37:36Z",
   "features": [
     {"type":"Feature","properties":{"@id":"node/568038101","amenity":"bus_station","name":"RAM TIRTH ROAD BYPASS","kind":"transport"},"geometry":{"type":"Point","coordinates":[74.8233323,31.6459463]},"id":"node/568038101"},
     {"type":"Feature","properties":{"@id":"node/6062788619","man_made":"tower","tower:type":"diving","kind":"other"},"geometry":{"type":"Point","coordinates":[74.8294969,31.633512]},"id":"node/6062788619"},
@@ -55,7 +55,6 @@
     {"type":"Feature","properties":{"@id":"way/1480258639","access":"yes","amenity":"parking","charge":"20","fee":"yes","note":"Often unsupervised after 17:00; parking may be free","opening_hours":"Mo-Sa 08:00-17:00","payment:cash":"yes","payment:upi":"yes","supervised":"yes","surface":"paving_stones","kind":"parking"},"geometry":{"type":"Polygon","coordinates":[[[74.8254716,31.6339387],[74.8256815,31.6339647],[74.8257156,31.6339377],[74.8257522,31.6339086],[74.825795,31.6338826],[74.8261452,31.6315052],[74.8258682,31.6314813],[74.8254716,31.6339387]]]},"id":"way/1480258639"},
     {"type":"Feature","properties":{"@id":"way/1564206047","amenity":"parking","kind":"parking"},"geometry":{"type":"Polygon","coordinates":[[[74.8142879,31.6435548],[74.8154519,31.6432057],[74.8153521,31.6430169],[74.8142158,31.6433378],[74.8142879,31.6435548]]]},"id":"way/1564206047"},
     {"type":"Feature","properties":{"@id":"way/1564216691","landuse":"recreation_ground","name":"UIT Ground","kind":"ground"},"geometry":{"type":"Polygon","coordinates":[[[74.81571,31.6421596],[74.8157222,31.6408472],[74.8175027,31.6409096],[74.8175373,31.6421074],[74.8159698,31.6421521],[74.81571,31.6421596]]]},"id":"way/1564216691"},
-    {"type":"Feature","properties":{"@id":"way/1564216692","landuse":"construction","kind":"construction"},"geometry":{"type":"Polygon","coordinates":[[[74.8241006,31.6452456],[74.8256709,31.6446716],[74.8259256,31.6423402],[74.8239148,31.6421938],[74.8237802,31.643558],[74.822946,31.6434885],[74.8228244,31.6439633],[74.8239532,31.6441247],[74.8241006,31.6452456]]]},"id":"way/1564216692"},
     {"type":"Feature","properties":{"@id":"way/1564216693","landuse":"recreation_ground","name":"Ground","kind":"ground"},"geometry":{"type":"Polygon","coordinates":[[[74.8260054,31.6339355],[74.8281789,31.6341346],[74.8284436,31.6329598],[74.828195,31.6329188],[74.8283825,31.6316612],[74.82639,31.6314366],[74.8260054,31.6339355]]]},"id":"way/1564216693"},
     {"type":"Feature","properties":{"@id":"way/1564216694","leisure":"pitch","sport":"basketball","kind":"ground"},"geometry":{"type":"Polygon","coordinates":[[[74.8288885,31.6352541],[74.8290605,31.6352721],[74.8291108,31.6350085],[74.8289229,31.634986],[74.8288885,31.6352541]]]},"id":"way/1564216694"},
     {"type":"Feature","properties":{"@id":"way/1564216695","leisure":"pitch","sport":"basketball","kind":"ground"},"geometry":{"type":"Polygon","coordinates":[[[74.8291584,31.6352992],[74.8293622,31.6353127],[74.8293992,31.6350153],[74.8291981,31.6349928],[74.8291584,31.6352992]]]},"id":"way/1564216695"},
